@@ -521,10 +521,8 @@ const FB = { apiKey: 'AIzaSyCKiv26OPDhsnv2zmxvqv5KouqS7vLtRSA', projectId: 'serm
 const VAPID = 'BJJ7_Obx5xEQb_I1bWpLdflvOU_rv4wx1qwvNzePvhSoiqW96rbMfh_wCxaqwKaCudPRQ879xtABfXR82ZNMDU0';
 const P = { busy: false, on: false, msg: '' };
 const canPush = () => 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window;
-// 한 번 켠 휴대폰은 다시 열어도 바로 '알림 받는 중'으로 보인다
-const pushSaved = () => { try { return localStorage.getItem('sermon-push') === '1'; } catch (e) { return false; } };
-const savePush = (on) => { P.on = on; try { localStorage.setItem('sermon-push', on ? '1' : ''); } catch (e) {} };
-if (canPush()) P.on = Notification.permission === 'granted' && pushSaved();
+// 알림을 허용한 휴대폰은 다시 열면 바로 '알림 받는 중'으로 보이고, 뒤에서 조용히 다시 등록한다
+if (canPush()) P.on = Notification.permission === 'granted';
 function pushHtml() {
   if (!canPush()) return '<span class="plain">이 브라우저는 알림을 받을 수 없습니다.</span>';
   return '<button class="small" data-act="push"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? '알림 등록 중' : P.on ? '알림 받는 중' : '알림 받기') + '</button>'
@@ -545,13 +543,13 @@ async function enablePush() {
   P.busy = true; P.msg = ''; drawList();
   try {
     if (await Notification.requestPermission() !== 'granted') P.msg = '알림이 차단되어 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.';
-    else { await registerPush(); savePush(true); P.msg = '이 휴대폰으로 알려 드립니다.'; }
-  } catch (e) { savePush(false); P.msg = '알림을 등록하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; console.log(e); }
+    else { await registerPush(); P.on = true; P.msg = '이 휴대폰으로 알려 드립니다.'; }
+  } catch (e) { P.on = false; P.msg = '알림을 등록하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; console.log(e); }
   P.busy = false; drawList();
 }
 // 이미 허용한 휴대폰은 열 때마다 조용히 다시 등록한다 (등록값이 바뀔 수 있음)
 function resumePush() {
-  if (canPush() && Notification.permission === 'granted') registerPush().then(() => { savePush(true); }, (e) => { console.log(e); savePush(false); P.msg = '알림 연결을 확인하지 못했습니다. 알림 받기를 다시 눌러 주세요.'; })
+  if (canPush() && Notification.permission === 'granted') registerPush().then(() => { P.on = true; }, (e) => { console.log(e); P.on = false; P.msg = '알림 연결을 확인하지 못했습니다. 알림 받기를 다시 눌러 주세요.'; })
     .then(() => { if (L.cur === null) drawList(); });
 }
 
