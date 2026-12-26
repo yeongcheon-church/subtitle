@@ -1,10 +1,10 @@
 {
- "id": "./",
+ "id": "./send.html",
  "name": "설교참고자막",
  "short_name": "설교참고자막",
  "lang": "ko",
- "start_url": "./",
- "scope": "./",
+ "start_url": "./send.html",
+ "scope": "./send.html",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#16306f",

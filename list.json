@@ -1,10 +1,10 @@
 {
- "id": "./?page=list",
+ "id": "./list.html",
  "name": "받은 자막",
  "short_name": "받은 자막",
  "lang": "ko",
- "start_url": "./?page=list",
- "scope": "./",
+ "start_url": "./list.html",
+ "scope": "./list.html",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#ffffff",
