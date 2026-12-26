@@ -498,7 +498,7 @@ function drawList() {
     const rank = (x) => { const i = ORDER.indexOf(x.service); return i < 0 ? 9 : i; };
     app.innerHTML = '<div class="scroll" data-cur="null"><div class="top"><div class="brand">설교참고자막</div><h1>'
       + (!L.data.length ? '아직 받은 자막이 없습니다' : open.some((x) => state(x) === 'new') ? '새로 온 자막이 있습니다' : open.length ? '바뀐 자막이 있습니다' : '모두 PPT에 넣었습니다')
-      + '</h1><button class="small" data-act="reload" style="align-self:flex-start">새로 불러오기</button>' + err + '</div>'
+      + '</h1><div class="pushrow">' + pushHtml() + '<button class="small" data-act="reload">새로 불러오기</button></div>' + err + '</div>'
       + [...new Set(L.data.map((x) => x.date))].map((d) => '<section><h2>' + dayText(d, true) + '</h2>'
         + L.data.filter((x) => x.date === d).sort((a, b) => rank(a) - rank(b)).map((x) => {
           const t = TAG[state(x)];
@@ -516,12 +516,47 @@ async function saveMark(change, name, ...args) {
   catch (e) { Object.assign(g, keep); L.error = '저장하지 못했습니다. ' + BAD_NET; }
   L.rev++; L.busy = false; drawList();
 }
+// 알림: 이 휴대폰을 등록하면 새 자막이 올 때 알려 준다 (값은 Firebase의 공개 설정)
+const FB = { apiKey: 'AIzaSyCKiv26OPDhsnv2zmxvqv5KouqS7vLtRSA', projectId: 'sermon-subtitle', messagingSenderId: '1049857893154', appId: '1:1049857893154:web:d9da873bd21943bac23b7b' };
+const VAPID = 'BJJ7_Obx5xEQb_I1bWpLdflvOU_rv4wx1qwvNzePvhSoiqW96rbMfh_wCxaqwKaCudPRQ879xtABfXR82ZNMDU0';
+const P = { busy: false, on: false, msg: '' };
+const canPush = () => 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window;
+function pushHtml() {
+  if (!canPush()) return '<span class="plain">이 브라우저는 알림을 받을 수 없습니다.</span>';
+  return '<button class="small" data-act="push"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? '알림 등록 중' : P.on ? '알림 받는 중' : '알림 받기') + '</button>'
+    + (P.msg ? '<span class="plain" role="status" style="flex-basis:100%">' + esc(P.msg) + '</span>' : '');
+}
+async function registerPush() {
+  await navigator.serviceWorker.register('sw.js', { scope: './list.html' });
+  const sw = await navigator.serviceWorker.ready;
+  const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
+  const [{ initializeApp, getApps }, m] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-messaging.js')]);
+  const fb = getApps()[0] || initializeApp(FB);
+  const token = await m.getToken(m.getMessaging(fb), { vapidKey: VAPID, serviceWorkerRegistration: sw });
+  if (!token) throw new Error('no token');
+  await call('registerPush', token);
+}
+async function enablePush() {
+  if (P.busy) return;
+  P.busy = true; P.msg = ''; drawList();
+  try {
+    if (await Notification.requestPermission() !== 'granted') P.msg = '알림이 차단되어 있습니다. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.';
+    else { await registerPush(); P.on = true; P.msg = '이 휴대폰으로 알려 드립니다.'; }
+  } catch (e) { P.on = false; P.msg = '알림을 등록하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; console.log(e); }
+  P.busy = false; drawList();
+}
+// 이미 허용한 휴대폰은 열 때마다 조용히 다시 등록한다 (등록값이 바뀔 수 있음)
+function resumePush() {
+  if (canPush() && Notification.permission === 'granted') registerPush().then(() => { P.on = true; if (L.cur === null) drawList(); }).catch((e) => console.log(e));
+}
+
 function bindList() {
   app.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'reload') { startList(); return; }
+    if (act === 'push') { enablePush(); return; }
     if (act === 'open') { L.cur = b.dataset.key; L.error = ''; drawList(); return; }
     if (act === 'back') { L.cur = null; L.error = ''; drawList(); return; }
     if (L.busy) return;
@@ -536,4 +571,4 @@ function bindList() {
 }
 
 if (!STORE) waitScreen('받으신 링크를 다시 눌러 열어 주세요.');
-else if (PAGE === 'list') { bindList(); startList(); } else { bindSend(); startSend(); }
+else if (PAGE === 'list') { bindList(); startList().then(resumePush); } else { bindSend(); startSend(); }
