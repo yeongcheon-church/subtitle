@@ -77,3 +77,6 @@ section h2 { font-size: 22px; margin-bottom: 4px; }
 .cap.full i { left: 6%; top: 5.6%; bottom: auto; font-size: 3cqw; line-height: 1.4; color: #ff0; }
 .cap.full div { left: 4%; right: 4%; bottom: auto; top: 19%; height: 74%; background: none; justify-content: flex-start; font-size: 3.85cqw; line-height: 1.35; white-space: normal; }
 .pushrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.small.del { margin-top: 28px; align-self: stretch; flex: none; width: 100%; color: #c8201a; }
+.small.del.sure { background: #c8201a; color: #fff; }
+.top .row .small { flex: none; }

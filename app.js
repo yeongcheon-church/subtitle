@@ -418,7 +418,7 @@ function bindSend() {
 }
 
 /* ---------- 받은 목록 ---------- */
-const L = { data: [], cur: null, busy: false, error: '', rev: 0 };
+const L = { data: [], cur: null, busy: false, error: '', rev: 0, ask: '', gone: null };
 const ORDER = ['주일 오전예배', '주일 오후예배', '수요예배'];
 
 // 하단자막은 한 줄(42자 안팎)씩 고르게 나눈다
@@ -489,7 +489,8 @@ function drawList() {
           + (v.version === '주제' ? '' : '<div class="two">' + ['하단자막', '전체자막'].map((n, k) => '<button class="pick" data-act="style" data-ref="' + esc(v.ref) + '" data-full="' + k + '" aria-pressed="' + (!!k === full) + '">' + n + '</button>').join('') + '</div>')
           + (text ? (full ? [text] : oneLine(text)).map((p) => '<div class="cap' + (full ? ' full' : '') + '">' + (v.version === '주제' ? '' : '<i>' + esc(verName(v)) + '</i>') + '<div>' + esc(p) + '</div></div>').join('')
             : '<p class="plain">본문은 PPT를 만들 때 성경에서 찾아 넣습니다.</p>') + '</section>';
-      }).join('') + '</div><div class="foot">' + err
+      }).join('') + '<button class="small del' + (L.ask === L.cur ? ' sure' : '') + '" data-act="remove"' + (L.busy ? ' disabled' : '') + '>' + (L.ask === L.cur ? '한 번 더 누르면 삭제합니다' : '이 자막 삭제') + '</button>'
+      + '</div><div class="foot">' + err
       + (st === 'done' ? '<div class="row" role="status" style="min-height:64px;font-size:20px"><span>PPT에 넣었습니다</span><button class="small" data-act="undone">되돌리기</button></div>'
         : '<button class="main" data-act="done"' + (L.busy ? ' disabled' : '') + '>' + (g.done ? 'PPT에 다시 넣음으로 표시' : 'PPT에 넣음으로 표시') + '</button>') + '</div>';
   } else {
@@ -498,7 +499,8 @@ function drawList() {
     const rank = (x) => { const i = ORDER.indexOf(x.service); return i < 0 ? 9 : i; };
     app.innerHTML = '<div class="scroll" data-cur="null"><div class="top"><div class="brand">설교참고자막</div><h1>'
       + (!L.data.length ? '아직 받은 자막이 없습니다' : open.some((x) => state(x) === 'new') ? '새로 온 자막이 있습니다' : open.length ? '바뀐 자막이 있습니다' : '모두 PPT에 넣었습니다')
-      + '</h1><div class="pushrow">' + pushHtml() + '<button class="small" data-act="reload">새로 불러오기</button></div>' + err + '</div>'
+      + '</h1><div class="pushrow">' + pushHtml() + '<button class="small" data-act="reload">새로 불러오기</button></div>'
+      + (L.gone ? '<div class="row" role="status"><span>' + esc(dayText(L.gone.date, true) + ' ' + L.gone.service) + ' 자막을 삭제했습니다</span><button class="small" data-act="restore">되돌리기</button></div>' : '') + err + '</div>'
       + [...new Set(L.data.map((x) => x.date))].map((d) => '<section><h2>' + dayText(d, true) + '</h2>'
         + L.data.filter((x) => x.date === d).sort((a, b) => rank(a) - rank(b)).map((x) => {
           const t = TAG[state(x)];
@@ -553,17 +555,32 @@ function resumePush() {
     .then(() => { if (L.cur === null) drawList(); });
 }
 
+// 삭제와 되돌리기는 저장된 뒤에 화면을 바꾼다
+async function removeGroup(g, count) {
+  L.busy = true; L.ask = ''; L.error = ''; L.rev++; drawList();
+  try {
+    await call('setRemoved', g.date, g.service, count);
+    L.rev++;
+    if (count) { L.data = L.data.filter((x) => x.date !== g.date || x.service !== g.service); L.gone = g; L.cur = null; }
+    else { L.data = [...L.data, g].sort((a, b) => b.date.localeCompare(a.date)); L.gone = null; }
+  } catch (e) { L.error = (count ? '삭제하지 못했습니다. ' : '되돌리지 못했습니다. ') + BAD_NET; }
+  L.busy = false; drawList();
+}
+
 function bindList() {
   app.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b) return;
     const act = b.dataset.act;
-    if (act === 'reload') { startList(); return; }
+    if (act !== 'remove') L.ask = '';
+    if (act === 'reload') { L.gone = null; startList(); return; }
     if (act === 'push') { enablePush(); return; }
     if (act === 'open') { L.cur = b.dataset.key; L.error = ''; drawList(); return; }
     if (act === 'back') { L.cur = null; L.error = ''; drawList(); return; }
     if (L.busy) return;
+    if (act === 'restore') { removeGroup(L.gone, 0); return; }
     const g = find(), ref = b.dataset.ref, full = b.dataset.full === '1';
+    if (act === 'remove') { if (L.ask === L.cur) removeGroup(g, g.count); else { L.ask = L.cur; drawList(); } return; }
     if (act === 'done') saveMark((x) => { x.done = x.count; }, 'setDone', g.count);
     if (act === 'undone') saveMark((x) => { x.done = 0; }, 'setDone', 0);
     if (act === 'style' && isFull(g, g.verses.find((v) => v.ref === ref)) !== full) saveMark((x) => { x.picks = { ...x.picks, [ref]: full }; }, 'setFull', ref, full);
