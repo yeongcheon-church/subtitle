@@ -95,7 +95,10 @@ section h2 { font-size: 22px; margin-bottom: 4px; }
 <div id="app"><div class="wait" role="status">불러오는 중입니다</div></div>
 <script>
 const PAGE = /[?&]page=list\b/.test(location.search) ? 'list' : 'send';
-if (PAGE === 'list') document.title = '설교참고자막 받은 목록';
+if (PAGE === 'list') {   // 받는 쪽은 이름과 아이콘을 따로
+  document.title = '받은 자막';
+  document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((l) => { l.href = 'icon-list-192.png'; });
+}
 // 설치 정보. 아이폰은 설치하면 저장 공간이 따로라서, 넣지 않고 # 까지 있는 지금 주소로 추가되게 둔다
 if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) {
   const m = document.createElement('link');
