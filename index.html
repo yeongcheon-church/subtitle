@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>설교참고자막</title>
+<meta name="theme-color" content="#16306f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500&family=Jua&family=Nanum+Gothic:wght@800&display=swap">
 <style>
 * { box-sizing: border-box; }
@@ -93,6 +96,12 @@ section h2 { font-size: 22px; margin-bottom: 4px; }
 <script>
 const PAGE = /[?&]page=list\b/.test(location.search) ? 'list' : 'send';
 if (PAGE === 'list') document.title = '설교참고자막 받은 목록';
+// 설치 정보. 아이폰은 설치하면 저장 공간이 따로라서, 넣지 않고 # 까지 있는 지금 주소로 추가되게 둔다
+if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+  const m = document.createElement('link');
+  m.rel = 'manifest'; m.href = PAGE === 'list' ? 'list.json' : 'manifest.json';
+  document.head.append(m);
+}
 // 저장하는 곳의 주소는 코드에 적지 않고 링크의 # 뒤에 붙여 준다. 한 번 열면 이 브라우저가 기억한다
 let STORE = (location.hash.match(/^#([\w-]{20,})$/) || [])[1] || '';
 try { if (STORE) localStorage.setItem('sermon-store', STORE); else STORE = localStorage.getItem('sermon-store') || ''; } catch (e) {}
