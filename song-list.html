@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>받은 특송</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500&family=Jua&display=swap">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: 'Jua', 'IBM Plex Sans KR', sans-serif; color: #1a1a1a; background: #fff; word-break: keep-all; overflow-wrap: anywhere; }
+#app { max-width: 520px; height: 100vh; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+button, input { font: inherit; color: #1a1a1a; }
+button { cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #6d8fe0; outline-offset: 2px; }
+h1, p { margin: 0; font-weight: 400; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.top { padding: 22px 20px 20px; border-bottom: 8px solid #f1f2f4; display: flex; flex-direction: column; gap: 14px; }
+.brand { font-size: 18px; color: #16306f; }
+h1 { font-size: 28px; line-height: 1.25; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.svc { min-height: 72px; border: 2px solid #c9cdd2; border-radius: 8px; padding: 8px 12px; text-align: left; background: #fff; font-size: 16px; line-height: 1.4; }
+.svc b { display: block; font-weight: 400; font-size: 19px; }
+.svc[aria-pressed=true] { background: #16306f; border-color: #16306f; color: #fff; }
+.entry { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 18px; min-width: 0; }
+.field input { width: 100%; min-width: 0; height: 54px; border: 1px solid #8b9097; border-radius: 8px; padding: 0 14px; font-size: 19px; background: #fff; }
+.plain { font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.5; color: #5c6066; }
+.screen { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #0c1a3c; }
+.screen img { width: 100%; height: 100%; object-fit: cover; }
+.screen i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 28px; background: #fff; }
+.screen i::after { content: ''; position: absolute; left: 21px; top: 16px; border: 12px solid transparent; border-left: 18px solid #16306f; border-right: 0; }
+.vtitle { font-size: 19px; line-height: 1.4; }
+.box { border: 2px solid #c8201a; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.box b { font-weight: 400; font-size: 20px; color: #c8201a; }
+.kakao { font-size: 19px; line-height: 1.45; color: #16306f; }
+.err { font-size: 18px; line-height: 1.45; color: #c8201a; }
+.foot { flex: none; padding: 12px 20px 20px; border-top: 1px solid #e1e3e6; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+.main { width: 100%; min-height: 64px; border: 0; border-radius: 8px; background: #16306f; color: #fff; font-size: 22px; }
+.main:disabled { background: #e1e3e6; color: #4b4f55; cursor: default; }
+.main.line2 { background: #fff; color: #1a1a1a; border: 2px solid #1a1a1a; }
+.done { flex: 1; min-height: 0; overflow-y: auto; padding: 44px 24px 24px; display: flex; flex-direction: column; gap: 22px; }
+.done h1 { font-size: 38px; }
+.done dl { margin: 0; border-top: 1px solid #e1e3e6; }
+.done dl div { padding: 14px 0; border-bottom: 1px solid #e1e3e6; }
+.done dt { font-size: 17px; color: #16306f; }
+.done dd { margin: 0; font-size: 23px; }
+.done .screen { flex: none; }
+.wait { margin: auto; padding: 24px; text-align: center; font-size: 22px; line-height: 1.5; }
+[hidden] { display: none !important; }
+.group { padding: 18px 20px 0; }
+.group h2 { margin: 0 0 10px; font-size: 22px; font-weight: 400; }
+.item { border-top: 1px solid #e1e3e6; padding: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.name { font-size: 22px; line-height: 1.35; min-width: 0; }
+.tag { flex: none; padding: 4px 10px; border-radius: 6px; font-size: 16px; background: #e6e8eb; color: #3a3d42; }
+.tag.done1 { background: #16306f; color: #fff; }
+.tag.fail { background: #c8201a; color: #fff; }
+.songname { font-size: 19px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.small { min-height: 46px; padding: 0 14px; border: 0; border-radius: 8px; background: #f1f2f4; font-size: 17px; display: inline-flex; align-items: center; text-decoration: none; color: #1a1a1a; }
+.summary { border: 2px solid #16306f; border-radius: 8px; padding: 12px 14px; }
+.summary b { display: block; font-weight: 400; font-size: 20px; color: #16306f; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// 저장하는 곳의 주소는 코드에 적지 않고 링크의 # 뒤에 붙여 준다. 한 번 열면 이 브라우저가 기억한다
+let STORE = (location.hash.match(/^#([\w-]{20,})$/) || [])[1] || '';
+try { if (STORE) localStorage.setItem('song-store', STORE); else STORE = localStorage.getItem('song-store') || ''; } catch (e) {}
+const app = document.getElementById('app');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const BAD_NET = '인터넷 연결을 확인하고 다시 눌러 주세요.';
+
+async function call(name, ...args) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 30000);
+  let r;
+  try {
+    const res = await fetch('https://script.google.com/macros/s/' + STORE + '/exec', { method: 'POST', credentials: 'omit', signal: stop.signal, body: JSON.stringify({ name, args }) });
+    r = JSON.parse(await res.text());
+  } catch (e) { throw new Error(BAD_NET); }
+  finally { clearTimeout(t); }
+  if (!r.ok) throw new Error(r.error);
+  return r.result;
+}
+
+const dayText = (iso) => Number(iso.slice(5, 7)) + '월 ' + Number(iso.slice(8, 10)) + '일';
+const ORDER = ['주일 오전예배', '주일 오후예배', '수요예배'];
+let list = [], removed = null, message = '', busy = false, loadedAt = 0;
+
+const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const rank = (s) => (ORDER.indexOf(s) + 1) || 9;
+const when = (at) => dayText(at.slice(0, 10)) + ' ' + at.slice(11, 16);
+
+function itemHtml(v) {
+  const tag = v.status === 'PPT에 넣음' ? ' done1' : v.status === '받지 못함' ? ' fail' : '';
+  const note = v.status === '받지 못함' ? '<p class="err" style="font-size:16px">' + esc(v.note || '영상을 받지 못했습니다.') + '</p>'
+    : v.status === 'PPT에 넣음' ? '<p class="plain">' + esc(when(v.doneAt || v.at)) + '에 PPT에 넣었습니다.</p>'
+    : '<p class="plain">' + esc(when(v.at)) + '에 왔습니다.</p>';
+  return '<div class="item"><div class="row"><div class="name">' + esc(v.name) + '</div><div class="tag' + tag + '">' + esc(v.status) + '</div></div>'
+    + '<div class="songname">' + esc(v.song || '제목 없음') + '</div>' + note + '<div class="tools">'
+    + (v.status === '받지 못함' ? '<button type="button" class="small" data-act="ask" data-id="' + v.id + '">부탁할 말 복사</button>' : '')
+    + '<a class="small" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.video) + '" target="_blank" rel="noopener">영상 보기</a>'
+    + '<button type="button" class="small" data-act="remove" data-id="' + v.id + '" aria-label="' + esc(v.name) + ' 삭제">삭제</button></div></div>';
+}
+function draw() {
+  const old = app.querySelector('.scroll'), at = old ? old.scrollTop : 0;
+  // 다가오는 예배를 가까운 순서로, 지난 예배는 그 아래에 최근 것부터
+  const t = today(), key = (v) => v.date + '|' + v.service;
+  const groups = {};
+  list.forEach((v) => (groups[key(v)] = groups[key(v)] || []).push(v));
+  const all = Object.values(groups).sort((a, b) => {
+    const x = a[0], y = b[0], px = x.date < t, py = y.date < t;
+    if (px !== py) return px ? 1 : -1;
+    if (x.date !== y.date) return (x.date < y.date ? -1 : 1) * (px ? -1 : 1);
+    return rank(x.service) - rank(y.service);
+  });
+  const up = list.filter((v) => v.date >= t), count = (s) => up.filter((v) => v.status === s).length;
+  const head = !up.length ? '다가오는 예배에 받은 특송이 없습니다' : count('받지 못함') ? '받지 못한 영상이 ' + count('받지 못함') + '개 있습니다' : count('기다리는 중') ? '기다리는 중 ' + count('기다리는 중') + '개' : '모두 PPT에 넣었습니다';
+  app.innerHTML = '<div class="scroll"><div class="top"><h1>받은 특송</h1><div class="summary" role="status"><b>' + head + '</b></div>'
+    + '<div class="tools"><button type="button" class="small" data-act="reload">새로고침</button><button type="button" class="small" data-act="link">특송팀에게 보낼 링크 복사</button></div></div>'
+    + all.map((g) => '<div class="group"><h2>' + esc(dayText(g[0].date) + ' ' + g[0].service) + (g[0].date < t ? ' (지난 예배)' : '') + '</h2>' + g.map(itemHtml).join('') + '</div>').join('')
+    + '<div style="height:24px"></div></div>'
+    + (message || removed ? '<div class="foot"><div class="row" role="status" style="font-size:18px"><span>' + esc(message || '삭제했습니다') + '</span>' + (removed ? '<button type="button" class="small" data-act="undo">되돌리기</button>' : '') + '</div></div>' : '');
+  app.querySelector('.scroll').scrollTop = at;
+}
+function waitScreen(text, retry) {
+  app.innerHTML = '<div class="wait" role="status">' + esc(text) + (retry ? '<br><button type="button" class="small" data-act="reload">다시 불러오기</button>' : '') + '</div>';
+}
+async function load(quiet) {
+  if (!quiet) waitScreen('불러오는 중입니다');
+  try { list = await call('loadList'); loadedAt = Date.now(); draw(); }
+  catch (e) { if (!quiet) waitScreen('불러오지 못했습니다. ' + BAD_NET, true); }
+}
+async function copy(text, ok) {
+  try { await navigator.clipboard.writeText(text); message = ok; }
+  catch (e) { message = '복사하지 못했습니다'; }
+  draw();
+}
+app.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b || busy) return;
+  const act = b.dataset.act, v = list.find((x) => String(x.id) === b.dataset.id);
+  message = '';
+  if (act === 'reload') { removed = null; load(); return; }
+  if (act === 'link') { removed = null; copy(location.origin + location.pathname.replace(/song-list\.html$/, 'song.html') + '#' + STORE, '링크를 복사했습니다. 카카오톡에 붙여넣으세요.'); return; }
+  if (act === 'ask') { removed = null; copy(v.name + '님, ' + dayText(v.date) + ' ' + v.service + ' 특송 영상(' + (v.song || '제목 없음') + ')을 받지 못했습니다. 유튜브 공개 범위를 \'일부 공개\'로 바꿔 다시 보내 주시거나, 영상 파일을 카카오톡으로 보내 주세요.', '부탁할 말을 복사했습니다'); return; }
+  busy = true;
+  try {
+    if (act === 'remove') { await call('remove', v.id); removed = v.id; list = list.filter((x) => x !== v); draw(); }
+    if (act === 'undo') { await call('restore', removed); removed = null; await load(true); }
+  } catch (err) { message = BAD_NET; draw(); }
+  busy = false;
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && STORE && !busy && Date.now() - loadedAt > 30000) load(!!list.length); });
+if (STORE) load();
+else app.innerHTML = '<p class="wait">담당자용 링크로 열어 주세요.</p>';
+</script>
+</body>
+</html>
