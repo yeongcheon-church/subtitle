@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>특송 영상 보내기</title>
+<title>성가대 자막 / 특송MR</title>
 <meta name="theme-color" content="#16306f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500&family=Jua&display=swap">
 <style>
@@ -19,35 +19,36 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 h1, p { margin: 0; font-weight: 400; }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .top { padding: 22px 20px 20px; border-bottom: 8px solid #f1f2f4; display: flex; flex-direction: column; gap: 14px; }
-.brand { font-size: 18px; color: #16306f; }
-h1 { font-size: 28px; line-height: 1.25; }
+.brand { font-size: 26px; line-height: 1.3; color: #16306f; }
+h1 { font-size: 31px; line-height: 1.25; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.svc { min-height: 72px; border: 2px solid #c9cdd2; border-radius: 8px; padding: 8px 12px; text-align: left; background: #fff; font-size: 16px; line-height: 1.4; }
-.svc b { display: block; font-weight: 400; font-size: 19px; }
+.svc { min-height: 72px; border: 2px solid #c9cdd2; border-radius: 8px; padding: 10px 12px; text-align: left; background: #fff; font-size: 19px; line-height: 1.4; }
+.svc b { display: block; font-weight: 400; font-size: 23px; }
 .svc[aria-pressed=true] { background: #16306f; border-color: #16306f; color: #fff; }
 .entry { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-.field { display: flex; flex-direction: column; gap: 6px; font-size: 18px; min-width: 0; }
-.field input { width: 100%; min-width: 0; height: 54px; border: 1px solid #8b9097; border-radius: 8px; padding: 0 14px; font-size: 19px; background: #fff; }
-.plain { font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.5; color: #5c6066; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 21px; min-width: 0; }
+.field input { width: 100%; min-width: 0; height: 58px; border: 1px solid #8b9097; border-radius: 8px; padding: 0 14px; font-size: 21px; background: #fff; }
+.field input[type=file] { height: auto; padding: 14px 12px; font-size: 18px; }
+.plain { font-family: 'IBM Plex Sans KR', sans-serif; font-size: 18px; line-height: 1.5; color: #5c6066; }
 .screen { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #0c1a3c; }
 .screen img { width: 100%; height: 100%; object-fit: cover; }
 .screen i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 28px; background: #fff; }
 .screen i::after { content: ''; position: absolute; left: 21px; top: 16px; border: 12px solid transparent; border-left: 18px solid #16306f; border-right: 0; }
-.vtitle { font-size: 19px; line-height: 1.4; }
+.vtitle { font-size: 21px; line-height: 1.4; }
 .box { border: 2px solid #c8201a; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-.box b { font-weight: 400; font-size: 20px; color: #c8201a; }
-.kakao { font-size: 19px; line-height: 1.45; color: #16306f; }
-.err { font-size: 18px; line-height: 1.45; color: #c8201a; }
+.box b { font-weight: 400; font-size: 23px; color: #c8201a; }
+.kakao { font-size: 21px; line-height: 1.45; color: #16306f; }
+.err { font-size: 20px; line-height: 1.45; color: #c8201a; }
 .foot { flex: none; padding: 12px 20px 20px; border-top: 1px solid #e1e3e6; background: #fff; display: flex; flex-direction: column; gap: 10px; }
-.main { width: 100%; min-height: 64px; border: 0; border-radius: 8px; background: #16306f; color: #fff; font-size: 22px; }
+.main { width: 100%; min-height: 64px; border: 0; border-radius: 8px; background: #16306f; color: #fff; font-size: 24px; }
 .main:disabled { background: #e1e3e6; color: #4b4f55; cursor: default; }
 .main.line2 { background: #fff; color: #1a1a1a; border: 2px solid #1a1a1a; }
 .done { flex: 1; min-height: 0; overflow-y: auto; padding: 44px 24px 24px; display: flex; flex-direction: column; gap: 22px; }
 .done h1 { font-size: 38px; }
 .done dl { margin: 0; border-top: 1px solid #e1e3e6; }
 .done dl div { padding: 14px 0; border-bottom: 1px solid #e1e3e6; }
-.done dt { font-size: 17px; color: #16306f; }
-.done dd { margin: 0; font-size: 23px; }
+.done dt { font-size: 19px; color: #16306f; }
+.done dd { margin: 0; font-size: 26px; }
 .done .screen { flex: none; }
 .wait { margin: auto; padding: 24px; text-align: center; font-size: 22px; line-height: 1.5; }
 [hidden] { display: none !important; }
@@ -65,7 +66,7 @@ const BAD_NET = '인터넷 연결을 확인하고 다시 눌러 주세요.';
 const KAKAO = '담당자에게 카카오톡으로 보내 주세요.';
 
 async function call(name, ...args) {
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 30000);
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), name === 'submit' ? 240000 : 30000);
   let r;
   try {
     const res = await fetch('https://script.google.com/macros/s/' + STORE + '/exec', { method: 'POST', credentials: 'omit', signal: stop.signal, body: JSON.stringify({ name, args }) });
@@ -92,20 +93,24 @@ const dayText = (iso) => Number(iso.slice(5, 7)) + '월 ' + Number(iso.slice(8, 
 const videoId = (s) => (s.match(/(?:^|\s|\/\/)(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/) || [])[1] || '';
 
 const now = seoul();
-const sunday = nextDay(now.today, 0, now.hour >= 18), wednesday = nextDay(now.today, 3, now.hour >= 22);
-const SLOTS = [['주일 오전예배', sunday], ['주일 오후예배', sunday], ['수요예배', wednesday], ['다른 예배', '']];
-const S = { svc: -1, oDate: '', oName: '', name: '', song: '', link: '', check: null, sending: false, error: '' };
+const sunday = nextDay(now.today, 0, now.hour >= 18);
+const SLOTS = [['주일예배', sunday], ['다른 예배', '']];
+const MAX_PPT = 20 * 1024 * 1024;
+const S = { file: null, svc: -1, oDate: '', oName: '', name: '', song: '', link: '', check: null, sending: false, error: '' };
 try { S.name = localStorage.getItem('song-name') || ''; } catch (e) {}
 let timer = 0;
 
-const slot = () => S.svc === 3 ? { date: S.oDate, service: S.oName.trim() } : S.svc < 0 ? { date: '', service: '' } : { service: SLOTS[S.svc][0], date: SLOTS[S.svc][1] };
+const slot = () => S.svc === 1 ? { date: S.oDate, service: S.oName.trim() } : S.svc < 0 ? { date: '', service: '' } : { service: SLOTS[S.svc][0], date: SLOTS[S.svc][1] };
 function missing() {
   const o = slot(), c = S.check;
   if (S.svc < 0) return '예배를 골라 주세요';
   if (!o.date || !o.service) return '날짜와 예배 이름을 적어 주세요';
   if (o.date < now.today) return '지난 날짜입니다';
   if (!S.name.trim()) return '특송하는 분을 적어 주세요';
-  if (!videoId(S.link)) return '유튜브 링크를 넣어 주세요';
+  if (S.file && !/\.pptx?$/i.test(S.file.name)) return 'PPT 파일만 첨부할 수 있습니다';
+  if (S.file && S.file.size > MAX_PPT) return 'PPT는 20MB까지 됩니다';
+  if (!S.link.trim()) return S.file ? '' : '유튜브 링크나 PPT를 넣어 주세요';
+  if (!videoId(S.link)) return '유튜브 링크를 확인해 주세요';
   if (!c || c.state === 'checking') return '영상을 확인하는 중입니다';
   if (c.state === 'blocked') return '이 영상은 보낼 수 없습니다';
   return '';
@@ -148,27 +153,36 @@ function onLink(value) {
   drawCheck(); drawButton();
 }
 function drawForm() {
-  app.innerHTML = '<div class="scroll"><div class="top"><div class="brand">특송 영상</div><h1>어느 예배 특송인가요?</h1><div class="two">'
+  app.innerHTML = '<div class="scroll"><div class="top"><div class="brand">성가대 자막 / 특송MR</div><h1>예배를 선택해 주세요</h1><div class="two">'
     + SLOTS.map((x, i) => '<button type="button" class="svc" data-i="' + i + '" aria-pressed="' + (i === S.svc) + '"><b>' + x[0] + '</b>' + (x[1] ? dayText(x[1]) : '날짜 직접 고르기') + '</button>').join('')
-    + '</div><div class="two" id="other"' + (S.svc === 3 ? '' : ' hidden') + '><label class="field">날짜<input type="date" id="odate" min="' + now.today + '" value="' + esc(S.oDate) + '"></label><label class="field">예배 이름<input id="oname" maxlength="20" placeholder="예: 새벽예배" value="' + esc(S.oName) + '"></label></div></div>'
+    + '</div><div class="two" id="other"' + (S.svc === 1 ? '' : ' hidden') + '><label class="field">날짜<input type="date" id="odate" min="' + now.today + '" value="' + esc(S.oDate) + '"></label><label class="field">예배 이름<input id="oname" maxlength="20" placeholder="예: 새벽예배" value="' + esc(S.oName) + '"></label></div></div>'
     + '<div class="entry"><label class="field">특송하는 분<input id="name" maxlength="40" placeholder="예: 금요찬양팀" value="' + esc(S.name) + '"></label>'
     + '<label class="field">찬양 제목<input id="song" maxlength="80" placeholder="예: 은혜" value="' + esc(S.song) + '"></label>'
     + '<label class="field">유튜브 링크<input id="link" inputmode="url" autocomplete="off" placeholder="복사한 링크 붙여넣기" value="' + esc(S.link) + '"></label>'
-    + '<div id="check" style="display:flex;flex-direction:column;gap:12px" aria-live="polite"></div></div></div>'
+    + '<div id="check" style="display:flex;flex-direction:column;gap:12px" aria-live="polite"></div>'
+    + '<label class="field">자막 PPT 첨부<input type="file" id="file" accept=".ppt,.pptx"></label>'
+    + '<p class="plain" id="filename">' + (S.file ? '고른 파일: ' + esc(S.file.name) : '20MB까지 첨부할 수 있습니다.') + '</p></div></div>'
     + '<div class="foot"><p class="err" role="alert" id="error"></p><button type="button" class="main" id="send"></button></div>';
   drawCheck(); drawButton();
 }
 function drawSent(v) {
-  app.innerHTML = '<div class="done"><h1 role="status">보냈습니다</h1><p class="plain" style="font-size:18px">방송실에서 받아 예배 화면에 넣습니다. 더 하실 일은 없습니다.</p><dl>'
-    + [['예배', dayText(v.date) + ' ' + v.service], ['특송하는 분', v.name], ['찬양 제목', v.song || '제목 없음']].map((r) => '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('')
-    + '</dl>' + screenHtml(videoId(v.link)) + '</div>'
+  app.innerHTML = '<div class="done"><h1 role="status">보냈습니다</h1><p class="plain" style="font-size:20px">방송실에서 받아 예배 화면에 넣습니다. 더 하실 일은 없습니다.</p><dl>'
+    + [['예배', dayText(v.date) + ' ' + v.service], ['특송하는 분', v.name], ['찬양 제목', v.song || '제목 없음']].concat(v.file ? [['첨부한 PPT', v.file.name]] : []).map((r) => '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('')
+    + '</dl>' + (videoId(v.link) ? screenHtml(videoId(v.link)) : '') + '</div>'
     + '<div class="foot"><p class="plain">영상이 바뀌면 다시 보내 주세요. 마지막에 보낸 것을 씁니다.</p><button type="button" class="main line2" id="again">영상 바꾸기</button></div>';
 }
+const readFile = (f) => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1));
+  r.onerror = () => no(new Error('파일을 읽지 못했습니다. 다시 골라 주세요.'));
+  r.readAsDataURL(f);
+});
 async function send() {
   if (S.sending || missing()) return;
   const o = slot(), v = { date: o.date, service: o.service, name: S.name.trim(), song: S.song.trim(), link: S.link.trim() };
   S.sending = true; S.error = ''; drawButton(); app.inert = true;
   try {
+    if (S.file) v.file = { name: S.file.name, data: await readFile(S.file) };
     await call('submit', v);
     try { localStorage.setItem('song-name', v.name); } catch (e) {}
     drawSent(v);
@@ -181,10 +195,16 @@ app.addEventListener('click', (e) => {
   if (svc) {
     S.svc = Number(svc.dataset.i); S.error = '';
     app.querySelectorAll('.svc').forEach((b) => b.setAttribute('aria-pressed', b === svc));
-    document.getElementById('other').hidden = S.svc !== 3;
+    document.getElementById('other').hidden = S.svc !== 1;
     drawButton();
   } else if (e.target.id === 'send') send();
-  else if (e.target.id === 'again') { S.link = ''; S.check = null; drawForm(); }
+  else if (e.target.id === 'again') { S.link = ''; S.check = null; S.file = null; drawForm(); }
+});
+app.addEventListener('change', (e) => {
+  if (e.target.id !== 'file') return;
+  S.file = e.target.files[0] || null; S.error = '';
+  document.getElementById('filename').textContent = S.file ? '고른 파일: ' + S.file.name : '20MB까지 첨부할 수 있습니다.';
+  drawButton();
 });
 app.addEventListener('input', (e) => {
   const key = { odate: 'oDate', oname: 'oName', name: 'name', song: 'song' }[e.target.id];
