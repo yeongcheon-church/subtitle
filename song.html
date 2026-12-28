@@ -103,7 +103,7 @@ let timer = 0;
 const slot = () => S.svc === 1 ? { date: S.oDate, service: S.oName.trim() } : S.svc < 0 ? { date: '', service: '' } : { service: SLOTS[S.svc][0], date: SLOTS[S.svc][1] };
 function missing() {
   const o = slot(), c = S.check;
-  if (S.svc < 0) return '예배를 골라 주세요';
+  if (S.svc < 0) return '예배를 선택해 주세요';
   if (!o.date || !o.service) return '날짜와 예배 이름을 적어 주세요';
   if (o.date < now.today) return '지난 날짜입니다';
   if (!S.name.trim()) return '특송하는 분을 적어 주세요';

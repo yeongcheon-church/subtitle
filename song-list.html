@@ -102,9 +102,9 @@ function itemHtml(v) {
     : v.status === 'PPT에 넣음' ? '<p class="plain">' + esc(when(v.doneAt || v.at)) + '에 PPT에 넣었습니다.</p>'
     : '<p class="plain">' + esc(when(v.at)) + '에 왔습니다.</p>';
   return '<div class="item"><div class="row"><div class="name">' + esc(v.name) + '</div><div class="tag' + tag + '">' + esc(v.status) + '</div></div>'
-    + '<div class="songname">' + esc(v.song || '제목 없음') + '</div>' + note + '<div class="tools">'
+    + '<div class="songname">' + esc(v.song || '제목 없음') + '</div>' + (v.ppt ? '<p class="plain">첨부 PPT: ' + esc(v.ppt) + '</p>' : '') + note + '<div class="tools">'
     + (v.status === '받지 못함' ? '<button type="button" class="small" data-act="ask" data-id="' + v.id + '">부탁할 말 복사</button>' : '')
-    + '<a class="small" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.video) + '" target="_blank" rel="noopener">영상 보기</a>'
+    + (v.video ? '<a class="small" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.video) + '" target="_blank" rel="noopener">영상 보기</a>' : '')
     + '<button type="button" class="small" data-act="remove" data-id="' + v.id + '" aria-label="' + esc(v.name) + ' 삭제">삭제</button></div></div>';
 }
 function draw() {
