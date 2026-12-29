@@ -110,6 +110,43 @@ function itemHtml(v) {
     + (v.video ? '<a class="small" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.video) + '" target="_blank" rel="noopener">영상 보기</a>' : '')
     + '<button type="button" class="small" data-act="remove" data-id="' + v.id + '" aria-label="' + esc(v.name) + ' 삭제">삭제</button></div></div>';
 }
+// 알림: 이 휴대폰을 등록하면 특송이 올 때 '받은 특송' 앱으로 알려 준다 (값은 Firebase의 공개 설정)
+const FB = { apiKey: 'AIzaSyCKiv26OPDhsnv2zmxvqv5KouqS7vLtRSA', projectId: 'sermon-subtitle', messagingSenderId: '1049857893154', appId: '1:1049857893154:web:80865b8a40d13728c23b7b' };
+const VAPID = 'BJJ7_Obx5xEQb_I1bWpLdflvOU_rv4wx1qwvNzePvhSoiqW96rbMfh_wCxaqwKaCudPRQ879xtABfXR82ZNMDU0';
+const P = { busy: false, on: false };
+const canPush = () => 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window;
+function pushHtml() {
+  if (!canPush()) return '';
+  return '<button type="button" class="small" data-act="push"' + (P.busy ? ' disabled' : '') + '>' + (P.busy ? '알림 등록 중' : P.on ? '알림 받는 중' : '알림 받기') + '</button>';
+}
+async function registerPush() {
+  await navigator.serviceWorker.register('sw-song.js', { scope: './song-list.html' });
+  const sw = await navigator.serviceWorker.ready;
+  const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
+  const [{ initializeApp, getApps }, m] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-messaging.js')]);
+  const fb = getApps()[0] || initializeApp(FB);
+  const token = await m.getToken(m.getMessaging(fb), { vapidKey: VAPID, serviceWorkerRegistration: sw });
+  if (!token) throw new Error('no token');
+  await call('registerPush', token);
+}
+async function enablePush() {
+  if (P.busy) return;
+  P.busy = true; draw();
+  try {
+    if (await Notification.requestPermission() !== 'granted') message = '알림이 차단되어 있습니다. 휴대폰 설정에서 알림을 허용해 주세요.';
+    else { await registerPush(); P.on = true; try { localStorage.setItem('song-push', '1'); } catch (e) {} message = '이 휴대폰으로 알려 드립니다.'; }
+  } catch (e) { P.on = false; message = '알림을 등록하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; console.log(e); }
+  P.busy = false; draw();
+}
+// 전에 등록한 휴대폰은 열 때마다 조용히 다시 등록한다
+function resumePush() {
+  let was = '';
+  try { was = localStorage.getItem('song-push'); } catch (e) {}
+  if (!was || !canPush() || Notification.permission !== 'granted') return;
+  P.on = true; draw();
+  registerPush().catch((e) => { console.log(e); P.on = false; draw(); });
+}
+
 function draw() {
   const old = app.querySelector('.scroll'), at = old ? old.scrollTop : 0;
   // 다가오는 예배를 가까운 순서로, 지난 예배는 그 아래에 최근 것부터
@@ -125,7 +162,7 @@ function draw() {
   const up = list.filter((v) => v.date >= t), count = (s) => up.filter((v) => v.status === s).length;
   const head = !up.length ? '다가오는 예배에 받은 특송이 없습니다' : count('받지 못함') ? '받지 못한 영상이 ' + count('받지 못함') + '개 있습니다' : count('기다리는 중') ? '기다리는 중 ' + count('기다리는 중') + '개' : '모두 PPT에 넣었습니다';
   app.innerHTML = '<div class="scroll"><div class="top"><h1>받은 특송</h1><div class="summary" role="status"><b>' + head + '</b></div>'
-    + '<div class="tools"><button type="button" class="small" data-act="reload">새로고침</button><button type="button" class="small" data-act="link">특송팀에게 보낼 링크 복사</button></div></div>'
+    + '<div class="tools"><button type="button" class="small" data-act="reload">새로고침</button>' + pushHtml() + '<button type="button" class="small" data-act="link">특송팀에게 보낼 링크 복사</button></div></div>'
     + all.map((g) => '<div class="group"><h2>' + esc(dayText(g[0].date) + ' ' + g[0].service) + (g[0].date < t ? ' (지난 예배)' : '') + '</h2>' + g.map(itemHtml).join('') + '</div>').join('')
     + '<div style="height:24px"></div></div>'
     + (message || removed ? '<div class="foot"><div class="row" role="status" style="font-size:18px"><span>' + esc(message || '삭제했습니다') + '</span>' + (removed ? '<button type="button" class="small" data-act="undo">되돌리기</button>' : '') + '</div></div>' : '');
@@ -150,6 +187,7 @@ app.addEventListener('click', async (e) => {
   const act = b.dataset.act, v = list.find((x) => String(x.id) === b.dataset.id);
   message = '';
   if (act === 'reload') { removed = null; load(); return; }
+  if (act === 'push') { removed = null; enablePush(); return; }
   if (act === 'link') { removed = null; copy(location.origin + location.pathname.replace(/song-list\.html$/, 'song.html') + '#' + STORE, '링크를 복사했습니다. 카카오톡에 붙여넣으세요.'); return; }
   if (act === 'ask') { removed = null; copy(v.name + '님, ' + dayText(v.date) + ' ' + v.service + ' 특송 영상(' + (v.song || '제목 없음') + ')을 받지 못했습니다. 유튜브 공개 범위를 \'일부 공개\'로 바꿔 다시 보내 주시거나, 영상 파일을 카카오톡으로 보내 주세요.', '부탁할 말을 복사했습니다'); return; }
   busy = true;
@@ -160,7 +198,7 @@ app.addEventListener('click', async (e) => {
   busy = false;
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && STORE && !busy && Date.now() - loadedAt > 30000) load(!!list.length); });
-if (STORE) load();
+if (STORE) load().then(() => { if (loadedAt) resumePush(); });
 else app.innerHTML = '<p class="wait">담당자용 링크로 열어 주세요.</p>';
 </script>
 </body>
