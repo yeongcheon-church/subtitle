@@ -92,7 +92,7 @@ async function call(name, ...args) {
 }
 
 const dayText = (iso) => Number(iso.slice(5, 7)) + '월 ' + Number(iso.slice(8, 10)) + '일';
-const ORDER = ['주일 오전예배', '주일 오후예배', '수요예배'];
+const ORDER = ['주일 1부예배', '주일 2부예배', '주일 오전예배', '주일 오후예배', '수요예배'];
 let list = [], removed = null, message = '', busy = false, loadedAt = 0;
 
 const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);

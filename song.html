@@ -23,6 +23,7 @@ h1, p { margin: 0; font-weight: 400; }
 h1 { font-size: 31px; line-height: 1.25; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .svc { min-height: 72px; border: 2px solid #c9cdd2; border-radius: 8px; padding: 10px 12px; text-align: left; background: #fff; font-size: 19px; line-height: 1.4; }
+.svc:last-child { grid-column: 1 / -1; }
 .svc b { display: block; font-weight: 400; font-size: 23px; }
 .svc[aria-pressed=true] { background: #16306f; border-color: #16306f; color: #fff; }
 .entry { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -94,13 +95,14 @@ const videoId = (s) => (s.match(/(?:^|\s|\/\/)(?:(?:www\.|m\.|music\.)?youtube\.
 
 const now = seoul();
 const sunday = nextDay(now.today, 0, now.hour >= 18);
-const SLOTS = [['주일예배', sunday], ['다른 예배', '']];
-const MAX_PPT = 20 * 1024 * 1024;
+const SLOTS = [['주일 1부예배', sunday], ['주일 2부예배', sunday], ['날짜 고르기', '']];
+const FIRST = 0, OTHER = 2;   // 1부는 영상 링크만 받는다
+const MAX_PPT = 20 * 1024 * 1024, NO_FILE = '20MB까지 첨부할 수 있습니다.';
 const S = { file: null, svc: -1, oDate: '', oName: '', name: '', song: '', link: '', check: null, sending: false, error: '' };
 try { S.name = localStorage.getItem('song-name') || ''; } catch (e) {}
 let timer = 0;
 
-const slot = () => S.svc === 1 ? { date: S.oDate, service: S.oName.trim() } : S.svc < 0 ? { date: '', service: '' } : { service: SLOTS[S.svc][0], date: SLOTS[S.svc][1] };
+const slot = () => S.svc === OTHER ? { date: S.oDate, service: S.oName.trim() } : S.svc < 0 ? { date: '', service: '' } : { service: SLOTS[S.svc][0], date: SLOTS[S.svc][1] };
 function missing() {
   const o = slot(), c = S.check;
   if (S.svc < 0) return '예배를 선택해 주세요';
@@ -109,7 +111,7 @@ function missing() {
   if (!S.name.trim()) return '특송하는 분을 적어 주세요';
   if (S.file && !/\.pptx?$/i.test(S.file.name)) return 'PPT 파일만 첨부할 수 있습니다';
   if (S.file && S.file.size > MAX_PPT) return 'PPT는 20MB까지 됩니다';
-  if (!S.link.trim()) return S.file ? '' : '유튜브 링크나 PPT를 넣어 주세요';
+  if (!S.link.trim()) return S.file ? '' : S.svc === FIRST ? '유튜브 링크를 넣어 주세요' : '유튜브 링크나 PPT를 넣어 주세요';
   if (!videoId(S.link)) return '유튜브 링크를 확인해 주세요';
   if (!c || c.state === 'checking') return '영상을 확인하는 중입니다';
   if (c.state === 'blocked') return '이 영상은 보낼 수 없습니다';
@@ -155,13 +157,13 @@ function onLink(value) {
 function drawForm() {
   app.innerHTML = '<div class="scroll"><div class="top"><div class="brand">성가대 자막 / 특송MR</div><h1>예배를 선택해 주세요</h1><div class="two">'
     + SLOTS.map((x, i) => '<button type="button" class="svc" data-i="' + i + '" aria-pressed="' + (i === S.svc) + '"><b>' + x[0] + '</b>' + (x[1] ? dayText(x[1]) : '날짜 직접 고르기') + '</button>').join('')
-    + '</div><div class="two" id="other"' + (S.svc === 1 ? '' : ' hidden') + '><label class="field">날짜<input type="date" id="odate" min="' + now.today + '" value="' + esc(S.oDate) + '"></label><label class="field">예배 이름<input id="oname" maxlength="20" placeholder="예: 새벽예배" value="' + esc(S.oName) + '"></label></div></div>'
+    + '</div><div class="two" id="other"' + (S.svc === OTHER ? '' : ' hidden') + '><label class="field">날짜<input type="date" id="odate" min="' + now.today + '" value="' + esc(S.oDate) + '"></label><label class="field">예배 이름<input id="oname" maxlength="20" placeholder="예: 새벽예배" value="' + esc(S.oName) + '"></label></div></div>'
     + '<div class="entry"><label class="field">특송하는 분<input id="name" maxlength="40" placeholder="예: 금요찬양팀" value="' + esc(S.name) + '"></label>'
     + '<label class="field">찬양 제목<input id="song" maxlength="80" placeholder="예: 은혜" value="' + esc(S.song) + '"></label>'
     + '<label class="field">유튜브 링크<input id="link" inputmode="url" autocomplete="off" placeholder="복사한 링크 붙여넣기" value="' + esc(S.link) + '"></label>'
     + '<div id="check" style="display:flex;flex-direction:column;gap:12px" aria-live="polite"></div>'
-    + '<label class="field">자막 PPT 첨부<input type="file" id="file" accept=".ppt,.pptx"></label>'
-    + '<p class="plain" id="filename">' + (S.file ? '고른 파일: ' + esc(S.file.name) : '20MB까지 첨부할 수 있습니다.') + '</p></div></div>'
+    + '<div class="field" id="ppt"' + (S.svc === FIRST ? ' hidden' : '') + '><label class="field">자막 PPT 첨부<input type="file" id="file" accept=".ppt,.pptx"></label>'
+    + '<p class="plain" id="filename">' + (S.file ? '고른 파일: ' + esc(S.file.name) : NO_FILE) + '</p></div></div></div>'
     + '<div class="foot"><p class="err" role="alert" id="error"></p><button type="button" class="main" id="send"></button></div>';
   drawCheck(); drawButton();
 }
@@ -195,7 +197,9 @@ app.addEventListener('click', (e) => {
   if (svc) {
     S.svc = Number(svc.dataset.i); S.error = '';
     app.querySelectorAll('.svc').forEach((b) => b.setAttribute('aria-pressed', b === svc));
-    document.getElementById('other').hidden = S.svc !== 1;
+    document.getElementById('other').hidden = S.svc !== OTHER;
+    if (S.svc === FIRST) { S.file = null; document.getElementById('file').value = ''; document.getElementById('filename').textContent = NO_FILE; }
+    document.getElementById('ppt').hidden = S.svc === FIRST;
     drawButton();
   } else if (e.target.id === 'send') send();
   else if (e.target.id === 'again') { S.link = ''; S.check = null; S.file = null; drawForm(); }
@@ -203,7 +207,7 @@ app.addEventListener('click', (e) => {
 app.addEventListener('change', (e) => {
   if (e.target.id !== 'file') return;
   S.file = e.target.files[0] || null; S.error = '';
-  document.getElementById('filename').textContent = S.file ? '고른 파일: ' + S.file.name : '20MB까지 첨부할 수 있습니다.';
+  document.getElementById('filename').textContent = S.file ? '고른 파일: ' + S.file.name : NO_FILE;
   drawButton();
 });
 app.addEventListener('input', (e) => {
